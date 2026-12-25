@@ -11,7 +11,7 @@ scikit-learn,1.9.1
 scipy,1.17.1
 matplotlib,3.11.2
 kagglehub,1.0.2
-runtime_minutes,2.2
+runtime_minutes,3.1
 final_model,HistGradientBoosting
 combined_sha256_nse_files,dd1816320ee495acf36e5823f1bdf3861c806362d31c10b733a9d01d8afa140b
 download_date,2026-10-08

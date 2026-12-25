@@ -1,10 +1,10 @@
-# Libraries imported by NiftyQuant.ipynb
-numpy>=2.4,<3
-pandas>=3.0,<4
-scipy>=1.17,<2
-scikit-learn>=1.9,<2
-matplotlib>=3.11,<4
-kagglehub>=1.0,<2
+# Libraries imported by NiftyQuant.ipynb. Pinned: other pandas versions change the results (see README).
+numpy==2.4.6
+pandas==3.0.6
+scipy==1.17.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+kagglehub==1.0.2
 # Notebook execution
 jupyter>=1.1,<2
 nbconvert>=7.17,<8

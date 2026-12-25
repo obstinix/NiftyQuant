@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NiftyQuant results</title>
+    <meta name="description" content="Can daily prices of 150 Indian stocks predict next week's returns? Results of a leakage-controlled experiment. Not financial advice." />
+    <meta name="theme-color" content="#ffc53d" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <p class="name">NiftyQuant</p>
+        <h1>Can past prices predict next week's stock returns?</h1>
+        <p>Five models, 150 stocks on India's National Stock Exchange, daily prices from 2004 to 2020. The models learned from 2006 to 2017 and were tested once on January 2018 to June 2020.</p>
+        <p><strong>This is a research experiment, not financial advice.</strong> <a href="https://github.com/obstinix/NiftyQuant">Notebook, data and method on GitHub</a></p>
+      </div>
+    </header>
+    <main class="wrap">
+      <section aria-labelledby="q1">
+        <h2 id="q1">Can they predict how much a stock will move?</h2>
+        <p class="answer">No.</p>
+        <div class="evidence">
+          <p>The error of each model on the test period, compared with always predicting “no change”. Bars to the right are worse. No model is better.</p>
+          <div id="error"><p role="status">Loading results…</p></div>
+        </div>
+      </section>
+      <section aria-labelledby="q2">
+        <h2 id="q2">Can they tell better stocks from worse ones?</h2>
+        <p class="answer">Slightly.</p>
+        <div class="evidence">
+          <p>Agreement between the predicted and the actual order of the 150 stocks on the same day, averaged per year. A perfect order scores 1 and a random one 0. The chosen model stays above 0 every year, by very little.</p>
+          <div id="ranking"></div>
+          <p>In the test period the average stock fell. Stocks the model ranked lowest fell the most over the next five days.</p>
+          <div id="deciles"></div>
+        </div>
+      </section>
+      <section aria-labelledby="q3">
+        <h2 id="q3">Could anyone trade on it?</h2>
+        <p class="answer">Not reliably.</p>
+        <div class="evidence">
+          <p>Growth of 1 rupee after trading costs of 0.1% per side. Buying the top fifth of the ranking and betting against the bottom fifth lost money in the first period and made money in the second. A result that flips like this is not evidence of an edge.</p>
+          <div id="legend" class="legend"></div>
+          <div id="backtest" class="panels"></div>
+          <div id="summary"></div>
+        </div>
+      </section>
+      <section aria-labelledby="limits">
+        <h2 id="limits">What else to know</h2>
+        <ul>
+          <li>The data was collected in June 2020, so companies that disappeared earlier are mostly missing. That makes any strategy that buys stocks look better than it was.</li>
+          <li>Dividends are left out, and so are the cost of borrowing shares and the effect of trading on prices.</li>
+          <li>The backtest is fragile. Running the same code with a newer version of one library, pandas, moved the 2018 to 2020 result of the first strategy from +59% to +67%.</li>
+          <li>The test period is short and includes the crash of March 2020.</li>
+        </ul>
+      </section>
+    </main>
+    <footer class="wrap">
+      <p>Data: <a href="https://www.kaggle.com/datasets/sagara9595/stock-data">Indian stock market data</a> on Kaggle, CC0. Past results say nothing certain about the future.</p>
+    </footer>
+    <noscript>The charts need JavaScript. The same numbers are in the README on GitHub.</noscript>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

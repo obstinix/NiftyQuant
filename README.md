@@ -228,11 +228,14 @@ Reading the test table:
   is led by `mkt_ret_1` and `ret_63`. Several features (for example `mkt_ret_5`, `ret_10`, `ret_5`) have *negative*
   importance, i.e. on test data the model's use of them hurts, a sign of regime dependence.
 
-**Backtest (optional, included).** Signal at close *t*, execution at close *t+1*, 5-day non-overlapping holds,
+**Backtest.** Signal at close *t*, execution at close *t+1*, 5-day non-overlapping holds,
 equal weight in the top 20% of predictions (long-only), plus a short leg in the bottom 20% for the long-short
 variant. Costs are 10 bps per side on traded notional; turnover is the sum of |weight changes| after drift per
 rebalance. The tradable set at *t* is every stock with complete features at *t*, so it does not depend on future
-prices. The benchmark is an equal-weight buy-and-hold of the universe. Prices exclude dividends throughout, and no
+prices. The benchmark is an equal-weight buy-and-hold of the universe. Period returns use the break-neutralised price index, so a one-day
+move beyond +50% or -33% counts as 0. From 2015 on that affects 13 moves. Each was checked against the neighbouring days and
+the BSE file: six coincide with demergers, six are three one-day bad ticks that reverse the next day, and one is a level shift
+in the source file. None is a genuine crash. Prices exclude dividends throughout, and no
 borrow costs are modelled. Full validation and test periods are reported, with no sub-period selection
 ([`artifacts/backtest_summary.csv`](artifacts/backtest_summary.csv)):
 
@@ -253,6 +256,22 @@ The long-short spread is positive gross in both periods, but costs of about 0.27
 turn validation negative. Net long-short was negative in every validation year and positive in every test year
 (Section 13 output), so the sign depends on the regime. The long-only portfolio trailed the equal-weight benchmark
 in validation (total return 0.4956 vs 0.7650) and lost slightly less than it in test (-0.3280 vs -0.3692). **This is not evidence of a tradable edge.**
+
+## Results page
+
+[`site/`](site) is a small static page that answers the three questions of this project with charts.
+
+![Results page: error of each model compared with predicting no change](assets/screenshots/results-page.png)
+
+`site/build_data.py` collects its numbers from `artifacts/`. CI fails if the page data, or the validation, test and backtest
+tables above, no longer match those files.
+
+```bash
+python site/build_data.py              # after re-running the notebook
+python -m http.server -d site 8000     # then open http://localhost:8000
+```
+
+[Demo video](https://github.com/obstinix/NiftyQuant/releases/download/v1.0.0/niftyquant-demo.mp4)
 
 ## Key visualizations
 
@@ -301,7 +320,11 @@ See [`requirements.txt`](requirements.txt). The committed run used:
 * **Seeds:** `SEED = 42` is set once in the configuration cell. It is passed explicitly to Ridge, ElasticNet,
   RandomForest and HistGradientBoosting, to every row sampler, to the label-shuffle control and to permutation
   importance. Splits are deterministic by date.
-* **Determinism:** two consecutive fresh runs produced identical metric tables. Only the `fit_s` timing column differs.
+* **Determinism:** with the pinned versions, a fresh environment reproduces every metric table. Only the `fit_s` timing column
+  and the runtime differ.
+* **Sensitivity to library versions:** the versions are pinned because the same code with pandas 3.1.2 instead of 3.0.6 gives
+  slightly different features, and HistGradientBoosting reacts to them. Test IC moves from 0.0484 to 0.0510, and net
+  long-short return from 0.5862 to 0.6714 in test and from -0.1925 to -0.1202 in validation. The conclusions stay the same.
 * **Hardware used:** Intel(R) Core(TM) Ultra 9 275HX, 24 logical CPUs, Windows-10-10.0.26300-SP0; GPU detected: NVIDIA GeForce RTX 5070 Laptop GPU (used: False) (the OS is Windows 11; Python's `platform` string reports it as Windows-10). The GPU is detected and logged but **not used**: all estimators are scikit-learn,
   CPU-only, so CPU results are the reported results.
 * **Runtime:** 2.2 minutes end to end for the committed run, including data loading and checksums.
@@ -318,6 +341,8 @@ See [`requirements.txt`](requirements.txt). The committed run used:
 * **Data quality.** This is a single unofficial source with residual bad ticks and unadjusted corporate actions. The
   ln(1.5) break rule is a heuristic, and dropping labels that cross a break uses future information *for label
   validity only* (42 breaks; the backtest does not apply this filter). Volume split-adjustment was not verified.
+* **Fragile backtest.** A change of the pandas version alone moves the long-short return by several percentage points (see
+  [Reproducibility](#reproducibility)). Differences of that size between strategies mean nothing.
 * **One test window** (2018-01 .. 2020-06), dominated by a falling market and the COVID-19 crash. Ranking skill
   in one window of about two and a half years is weak evidence.
 * **Fixed hyperparameters, no tuning**, and a modest universe of 150 large and mid caps chosen by 2004-2005
