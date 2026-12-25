@@ -4,6 +4,8 @@ Leakage-controlled experiments on forecasting **5-trading-day forward returns** 
 stocks from daily OHLCV data (2004-2020), comparing naive baselines, linear models and tree ensembles with
 chronological validation, walk-forward evaluation and a cost-aware backtest.
 
+[Open the results page](https://niftyquant-delta.vercel.app)
+
 > **Bottom line (honest null result):** no model forecasts the *size* or *direction* of next week's
 > return better than trivial baselines. On validation and test, every learned model has negative R² and none
 > beats the best baseline's RMSE. The selected HistGradientBoosting model has a small but persistent ability to
